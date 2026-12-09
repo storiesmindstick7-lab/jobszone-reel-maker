@@ -106,7 +106,8 @@ function render(){
  x.fillStyle="#fff";x.fillText(bt,170,243);
  // title
  const T=(v("title")||"Position").toUpperCase();let size,lines;
- for(size of[104,94,84,74,66,58]){x.font=`800 ${size}px ${EN}`;lines=wrap(T,S-128);if(lines.length<=3&&lines.every(l=>x.measureText(l).width<=S-128))break}
+ x.font=`500 40px ${EN}`;const oN=Math.min(2,wrap(v("org")||"Organisation",S-128).length);
+ for(size of[104,94,84,74,66,58,52]){x.font=`800 ${size}px ${EN}`;lines=wrap(T,S-128);if(lines.length<=3&&lines.every(l=>x.measureText(l).width<=S-128)&&330+size*.95+(lines.length-1)*size*1.08+98+oN*52<=S-330)break}
  if(lines.length>3){lines=lines.slice(0,3);lines[2]=lines[2].replace(/\s*\S*$/,"")+"…"}
  x.textBaseline="alphabetic";x.fillStyle="#fff";let y=330+size*.95;
  for(const l of lines){x.fillText(l,64,y);y+=size*1.08}
@@ -123,7 +124,7 @@ function render(){
  x.fillStyle="rgba(255,255,255,.85)";x.font=`600 22px ${EN}`;x.fillText("SECTOR",592,cy+50);
  x.fillStyle="#fff";let sz=44;do{x.font=`600 ${sz}px ${EN}`;sz-=2}while(x.measureText(v("sector")||"—").width>400&&sz>26);x.fillText(v("sector")||"—",592,cy+112);
  // footer note
- x.fillStyle="rgba(255,255,255,.9)";x.font=`600 24px ${TA}`;x.fillText("தகவலுக்காக மட்டும் · அதிகாரப்பூர்வ அறிவித்தல் மூலம் விண்ணப்பிக்கவும்",64,S-82);
+ x.fillStyle="rgba(255,255,255,.9)";{let f=24;do{x.font=`600 ${f}px ${TA}`;f--}while(x.measureText("தகவலுக்காக மட்டும் · அதிகாரப்பூர்வ அறிவித்தல் மூலம் விண்ணப்பிக்கவும்").width>S-128&&f>14)}x.fillText("தகவலுக்காக மட்டும் · அதிகாரப்பூர்வ அறிவித்தல் மூலம் விண்ணப்பிக்கவும்",64,S-82);
  x.fillStyle="rgba(255,255,255,.6)";x.font=`500 21px ${EN}`;x.fillText("lankajobinfoportal.blogspot.com",64,S-46);
  makeDesc()}
 
