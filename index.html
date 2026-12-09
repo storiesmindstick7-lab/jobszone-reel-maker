@@ -140,6 +140,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid v
 <script>
 {
 const $=s=>document.querySelector(s);
+const inClaude=typeof claude!=="undefined",ONLINE="https://storiesmindstick7-lab.github.io/jobszone-reel-maker/";
 const JOBS=[
  {cat:"Government",title:"Director & Board Secretary Posts",org:"Sri Lanka Tourism Promotion Bureau",place:"Colombo 10",close:"21 Dec 2026",p1:"Directors: Marketing, Events, HR",p2:"Board Secretary & Legal Officer",pub:"13 Dec"},
  {cat:"University",title:"Instructor – English",org:"University College of Batangala",place:"Eheliyagoda",close:"21 Dec 2026",p1:"Permanent post • English degree",p2:"Age 22 to 45",pub:"13 Dec"},
@@ -182,7 +183,9 @@ $("#goLink").onclick=async()=>{const u=$("#url").value.toLowerCase(),m=$("#linkM
  if(best>=0&&score>=2){fill({...JOBS[best],local:""});restart();m.className="msg ok";m.textContent="Filled: "+JOBS[best].org}
  else if(!inClaude&&/blogspot\.com|jobs/.test(u)){m.className="msg";m.textContent="Reading the post from Jobs Zone…";try{const d=await feed();const clean=v=>v.split(/[?#]/)[0].replace(/^https?:\/\//,"");const e=(d.feed.entry||[]).find(e=>(e.link||[]).some(l=>l.rel==="alternate"&&clean(l.href.toLowerCase())===clean(u)));
   if(!e)throw 0;fill(fromPost(e));restart();m.className="msg ok";m.textContent="Filled from the post – add the location and check the points."}catch(x){m.className="msg err";m.textContent="Could not find that post. It may not be published yet – check the link."}}
- else{m.className="msg err";m.textContent=inClaude?"This link is not in the saved list. Open the post, copy its text and use “Paste text (AI)”.":"Paste a published Jobs Zone post link."}};
+ else if(inClaude&&/^https?:\/\//.test(u)){m.className="msg";m.textContent="Inside Claude this page cannot read your blog. ";const a=document.createElement("a");a.href=ONLINE+"?url="+encodeURIComponent($("#url").value.trim());a.target="_blank";a.rel="noopener";a.className="btn gold";a.style.cssText="display:inline-flex;align-items:center;text-decoration:none;margin-top:8px";a.textContent="Open online Reel Maker with this link →";m.append(document.createElement("br"),a)}
+ else{m.className="msg err";m.textContent="Paste a published Jobs Zone post link."}};
+if(!inClaude){const q=new URLSearchParams(location.search).get("url");if(q){document.querySelector('[data-p="pLink"]').click();$("#url").value=q;setTimeout(()=>$("#goLink").click(),300)}}
 
 /* AI */
 let sample=null;if(typeof claude==="undefined"){document.querySelector('[data-p="pText"]').hidden=true}(async()=>{try{sample=await claude.use("sample")}catch(e){}if(!sample){$("#goAI").disabled=true;$("#aiMsg").textContent="AI fill is not available in this view – type the details below instead."}})();
@@ -272,7 +275,7 @@ function beat(ac,dest,dur){const now=ac.currentTime+.05,bpm=100,b=60/bpm,out=ac.
  [220,277.2,329.6].forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.05,now+1);g.gain.setValueAtTime(.05,now+dur-1);g.gain.linearRampToValueAtTime(0,now+dur);o.connect(g);g.connect(out);o.start(now);o.stop(now+dur)})}
 
 /* recording + downloads */
-const inClaude=typeof claude!=="undefined";let downloads=null,blob=null,ext="mp4";(async()=>{if(!inClaude)return;try{downloads=await claude.use("downloads")}catch(e){}if(!downloads)$("#recMsg").textContent="Downloads are not available in this view. Open the page in a computer browser to save videos."})();
+let downloads=null,blob=null,ext="mp4";(async()=>{if(!inClaude)return;try{downloads=await claude.use("downloads")}catch(e){}if(!downloads)$("#recMsg").textContent="Downloads are not available in this view. Open the page in a computer browser to save videos."})();
 async function saveFile(name,data){if(downloads)return downloads.save({filename:name,data});if(inClaude)throw{code:"unavailable"};const u=URL.createObjectURL(data),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:"saved"}}
 const slug=s=>(s||"reel").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
 $("#rec").onclick=async()=>{if(!window.MediaRecorder||!cv.captureStream){$("#recMsg").textContent="This browser cannot record video. Please use Chrome or Edge on a computer.";return}
