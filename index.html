@@ -169,11 +169,12 @@ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{document.querySelect
 
 /* link */
 function cut(t,n){t=(t||"").replace(/\s+/g," ").trim();if(t.length<=n)return t;t=t.slice(0,n);return t.slice(0,t.lastIndexOf(" "))}
+function short(t){return (t||"").split(/\s(?:with|who|from|looking|that|wanting|interested)\s|[,(;:]/)[0].trim()}
 function fromPost(e){const d=new DOMParser().parseFromString(e.content?e.content.$t:(e.summary||{}).$t||"","text/html");const row=k=>{for(const tr of d.querySelectorAll("tr")){const c=tr.querySelectorAll("td");if(c.length>1&&c[0].textContent.trim().toLowerCase().startsWith(k))return c[1].textContent.trim()}return""};
  const tt=e.title.$t,cm=tt.match(/\(Closing ([^)]+)\)/),parts=tt.replace(/\s*\(Closing[^)]*\)\s*$/,"").split(" – ");const labs=(e.category||[]).map(c=>c.term);
- const cat=labs.includes("Private Jobs")?"Private":labs.includes("Bank Jobs")?"Bank":labs.includes("University Jobs")?"University":labs.includes("Semi-Government")?"Semi-Government":"Government";
+ const cat=labs.includes("Bank Jobs")?"Bank":labs.includes("University Jobs")?"University":labs.includes("Private Jobs")?"Private":labs.includes("Semi-Government")?"Semi-Government":"Government";
  const lis=[...d.querySelectorAll("h2")].find(h=>/who should/i.test(h.textContent));const li=lis&&lis.nextElementSibling?[...lis.nextElementSibling.querySelectorAll("li")].map(l=>l.textContent):[];
- return{cat,title:cut(parts.slice(1).join(" – ")||parts[0],60),org:cut(row("organisation")||parts[0],55),place:"",close:cm?cm[1]:row("closing date"),p1:cut(li[0],38),p2:cut(li[1],38),local:""}}
+ return{cat,title:cut(parts.slice(1).join(" – ")||parts[0],60),org:cut(row("organisation")||parts[0],55),place:"",close:cm?cm[1]:row("closing date"),p1:cut(short(li[0]),38),p2:cut(short(li[1]),38),local:""}}
 function feed(){return new Promise((ok,no)=>{const cb="jzf"+Date.now();window[cb]=d=>{ok(d);delete window[cb];sc.remove()};const sc=document.createElement("script");sc.src=`https://lankajobinfoportal.blogspot.com/feeds/posts/default?alt=json-in-script&max-results=150&callback=${cb}`;sc.onerror=()=>{no();sc.remove()};document.head.appendChild(sc);setTimeout(no,12000)})}
 $("#goLink").onclick=async()=>{const u=$("#url").value.toLowerCase(),m=$("#linkMsg");
  const words=(u.split("/").pop()||"").replace(/\.html.*/,"").split(/[-_]+/).filter(w=>w.length>2);
