@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jobs Zone Tamil Post Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Noto+Sans+Tamil:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0B0E2E;--panel:#141850;--line:#2a2f73;--ink:#F1F5F9;--mute:#A5B0CC;--gold:#FBBF24;--vio:#7C3AED}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,"Noto Sans Tamil",sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line)}
+header b{font-size:19px}header span{color:var(--mute);font-size:13px}
+main{display:grid;grid-template-columns:minmax(320px,440px) 1fr;gap:22px;padding:22px;max-width:1280px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}.prev{order:-1}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+h2{font-size:14px;margin:0 0 10px;color:var(--gold);letter-spacing:.04em;text-transform:uppercase}
+label{display:block;font-size:12px;color:var(--mute);margin:10px 0 4px}
+input,textarea,select{width:100%;background:#0d1140;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px 11px;font:inherit;font-size:14px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--vio);border-color:transparent}
+textarea{min-height:250px;resize:vertical;font-family:"Noto Sans Tamil",Poppins,sans-serif;font-size:13.5px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{border:0;border-radius:10px;padding:11px 16px;font:600 14px Poppins,sans-serif;cursor:pointer;color:#0B0E2E;background:var(--gold);min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.08)}
+.msg{font-size:13px;margin-top:8px;color:var(--mute);min-height:20px}.ok{color:#4ADE80}.err{color:#F87171}
+.prev canvas{width:100%;max-width:640px;aspect-ratio:1;border-radius:14px;display:block;box-shadow:0 20px 60px #0008}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+</style></head>
+<body>
+<header><b>Jobs Zone · தமிழ் Post Maker</b><span>Link paste செய்யுங்கள் → 1:1 தமிழ் post + description + hashtags</span></header>
+<main>
+<section>
+ <div class="card"><h2>1 · Post link</h2>
+  <div class="row"><input id="url" placeholder="https://lankajobinfoportal.blogspot.com/2026/12/....html"><button class="btn" id="go" style="flex:0 0 auto">உருவாக்கு</button></div>
+  <div class="msg" id="msg">Jobs Zone-இல் publish செய்த post link-ஐ paste செய்யுங்கள்.</div></div>
+ <div class="card"><h2>2 · விவரங்கள் (தேவையெனில் திருத்தவும்)</h2>
+  <label>Position</label><input id="title">
+  <label>Organisation / Place</label><input id="org">
+  <div class="row"><div><label>Closing date</label><input id="close"></div><div><label>Sector</label><input id="sector"></div></div>
+  <label>Category</label><select id="cat"><option value="gov">அரச வேலைவாய்ப்பு</option><option value="pvt">தனியார் வேலைவாய்ப்பு</option></select>
+ </div>
+</section>
+<section class="prev">
+ <canvas id="cv" width="1080" height="1080"></canvas>
+ <div class="acts"><button class="btn" id="dl">⬇ Image download (PNG)</button><button class="btn ghost" id="cp">📋 Description copy</button></div>
+ <div class="card" style="margin-top:16px"><h2>Description + hashtags</h2><textarea id="desc"></textarea><div class="msg" id="cmsg"></div></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),BLOG="https://lankajobinfoportal.blogspot.com";
+let LINK="",LABELS=[],TYPE="";
+const cut=(t,n)=>{t=(t||"").replace(/\s+/g," ").trim();return t.length<=n?t:t.slice(0,n).replace(/\s+\S*$/,"")+"…"};
+const tc=s=>s.replace(/\b([a-z])/g,m=>m.toUpperCase());
+const MON={jan:["Jan","ஜனவரி"],feb:["Feb","பெப்ரவரி"],mar:["Mar","மார்ச்"],apr:["Apr","ஏப்ரல்"],may:["May","மே"],jun:["Jun","ஜூன்"],jul:["Jul","ஜூலை"],aug:["Aug","ஓகஸ்ட்"],sep:["Sep","செப்டெம்பர்"],oct:["Oct","ஒக்டோபர்"],nov:["Nov","நவம்பர்"],dec:["Dec","டிசம்பர்"]};
+function parseDate(s){const m=(s||"").match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/);if(!m)return null;const k=m[2].toLowerCase();if(!MON[k])return null;return{d:+m[1],k,y:+m[3]}}
+function shortDate(s){const p=parseDate(s);return p?`${p.d} ${MON[p.k][0]} ${p.y}`:s}
+
+/* ---------- read the post from the blog feed ---------- */
+function feed(){return new Promise((ok,no)=>{const cb="jzf"+Date.now();const sc=document.createElement("script");window[cb]=d=>{ok(d);delete window[cb];sc.remove()};sc.src=`${BLOG}/feeds/posts/default?alt=json-in-script&max-results=150&callback=${cb}`;sc.onerror=()=>{no();sc.remove()};document.head.appendChild(sc);setTimeout(no,15000)})}
+function fromPost(e){const d=new DOMParser().parseFromString(e.content?e.content.$t:"","text/html");
+ const row=k=>{for(const tr of d.querySelectorAll("tr")){const c=tr.querySelectorAll("td,th");if(c.length>1&&c[0].textContent.trim().toLowerCase().startsWith(k))return c[1].textContent.trim()}return""};
+ const tt=e.title.$t,cm=tt.match(/\(Closing ([^)]+)\)/),parts=tt.replace(/\s*\(Closing[^)]*\)\s*$/,"").split(/\s[–-]\s/);
+ LABELS=(e.category||[]).map(c=>c.term);
+ let title=(parts.slice(1).join(" – ")||row("posts")||parts[0]).replace(/\s+(Vacancy|Vacancies|Posts?)$/i,"").replace(/^Vacancies\s*[–-]\s*/i,"");
+ const sec=(row("sector")||"").split(/[(,;]/)[0].trim();
+ TYPE=row("type");
+ return{title,org:row("organisation")||parts[0].replace(/\s+Vacancies$/i,""),close:shortDate(cm?cm[1]:row("closing date")),sector:tc(sec)||(LABELS.includes("Private Jobs")?"Private":"Government"),cat:LABELS.includes("Private Jobs")?"pvt":"gov"}}
+async function go(){const raw=$("#url").value.trim(),m=$("#msg");if(!/^https?:\/\//.test(raw)){m.className="msg err";m.textContent="சரியான post link-ஐ paste செய்யுங்கள்.";return}
+ m.className="msg";m.textContent="Jobs Zone-இலிருந்து post வாசிக்கப்படுகிறது…";
+ try{const d=await feed();const clean=v=>v.split(/[?#]/)[0].replace(/^https?:\/\//,"").replace(/^www\./,"").replace(/\.html$/,"").replace(/\/$/,"");const want=clean(raw);
+  const e=(d.feed.entry||[]).find(e=>clean(e.link.find(l=>l.rel=="alternate").href)===want)||(d.feed.entry||[]).find(e=>{const s=clean(e.link.find(l=>l.rel=="alternate").href);return s.split("/").pop()===want.split("/").pop()});
+  if(!e){m.className="msg err";m.textContent="இந்த link Jobs Zone-இல் கிடைக்கவில்லை. Publish ஆன post link தானா என்று பாருங்கள்.";return}
+  LINK=e.link.find(l=>l.rel=="alternate").href;const j=fromPost(e);for(const k in j)$("#"+k).value=j[k];
+  m.className="msg ok";m.textContent="✓ தயார்: "+j.org+". விவரங்களைச் சரிபார்த்து download செய்யுங்கள்.";render()}
+ catch(err){m.className="msg err";m.textContent="Blog-ஐ வாசிக்க முடியவில்லை. Internet-ஐச் சரிபார்த்து மீண்டும் முயலுங்கள்."}}
+$("#go").onclick=go;$("#url").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+$("#url").addEventListener("paste",()=>setTimeout(go,50));
+["title","org","close","sector","cat"].forEach(k=>$("#"+k).addEventListener("input",render));
+
+/* ---------- canvas 1080×1080 ---------- */
+const cv=$("#cv"),x=cv.getContext("2d"),S=1080;
+const EN="Poppins, 'Noto Sans Tamil', sans-serif",TA="'Noto Sans Tamil', Poppins, sans-serif";
+function rr(X,Y,w,h,r){x.beginPath();x.roundRect(X,Y,w,h,r)}
+function wrap(t,maxW){const ws=t.split(/\s+/);const L=[];let cur="";for(const w of ws){const test=cur?cur+" "+w:w;if(x.measureText(test).width>maxW&&cur){L.push(cur);cur=w}else cur=test}if(cur)L.push(cur);return L}
+function icon(X,Y,s){x.save();x.translate(X,Y);x.scale(s/100,s/100);x.fillStyle="#FBBF24";rr(0,0,100,100,24);x.fill();
+ x.strokeStyle="#1B1F5E";x.lineWidth=7;x.lineCap=x.lineJoin="round";rr(22,36,56,40,8);x.stroke();
+ x.beginPath();x.moveTo(39,36);x.lineTo(39,30);x.arcTo(39,25,44,25,5);x.lineTo(56,25);x.arcTo(61,25,61,30,5);x.lineTo(61,36);x.stroke();
+ x.beginPath();x.moveTo(22,53);x.bezierCurveTo(31,57,40.5,59,50,59);x.bezierCurveTo(59.5,59,69,57,78,53);x.stroke();x.restore()}
+function render(){
+ const v=k=>$("#"+k).value.trim(),pvt=v("cat")==="pvt";
+ // background
+ const g=x.createLinearGradient(0,0,S,S);g.addColorStop(0,"#1B2A6B");g.addColorStop(.55,"#2B2F8F");g.addColorStop(1,"#4C3BC4");x.fillStyle=g;x.fillRect(0,0,S,S);
+ const gl=x.createRadialGradient(S,S*.55,0,S,S*.55,700);gl.addColorStop(0,"rgba(124,58,237,.45)");gl.addColorStop(1,"rgba(124,58,237,0)");x.fillStyle=gl;x.fillRect(0,0,S,S);
+ x.fillStyle="rgba(255,255,255,.06)";x.beginPath();x.arc(S-60,250,250,0,7);x.fill();x.beginPath();x.arc(S-20,S-40,230,0,7);x.fill();x.beginPath();x.arc(40,S-20,170,0,7);x.fill();
+ x.fillStyle="rgba(255,255,255,.18)";for(let r=0;r<6;r++)for(let c=0;c<10;c++){x.beginPath();x.arc(640+c*36,205+r*36,2.4,0,7);x.fill()}
+ // logo
+ icon(64,60,72);x.textBaseline="alphabetic";x.fillStyle="#fff";x.font=`700 40px ${EN}`;x.fillText("Jobs Zone",154,96);x.font=`500 19px ${EN}`;x.fillStyle="rgba(255,255,255,.85)";x.fillText("Sri Lanka Job Vacancies",155,124);
+ // category pill
+ const pill=pvt?"தனியார் வேலைவாய்ப்பு":"அரச வேலைவாய்ப்பு";x.font=`700 25px ${TA}`;const pw=x.measureText(pill).width+50;
+ rr(S-64-pw,64,pw,58,29);x.fillStyle=pvt?"rgba(22,163,74,.35)":"rgba(255,255,255,.12)";x.fill();x.lineWidth=2;x.strokeStyle=pvt?"#4ADE80":"rgba(255,255,255,.55)";x.stroke();
+ x.fillStyle="#fff";x.textBaseline="middle";x.fillText(pill,S-64-pw+25,94);
+ // big red badge
+ x.font=`900 74px ${TA}`;const bt="வேலைவாய்ப்பு",bw=x.measureText(bt).width;
+ rr(64,175,bw+150,124,20);x.fillStyle="#E11D48";x.fill();
+ x.fillStyle="#fff";x.beginPath();x.arc(122,237,23,0,7);x.fill();x.fillStyle="#E11D48";x.beginPath();x.arc(122,237,11,0,7);x.fill();
+ x.fillStyle="#fff";x.fillText(bt,170,243);
+ // title
+ const T=(v("title")||"Position").toUpperCase();let size,lines;
+ for(size of[104,94,84,74,66,58]){x.font=`800 ${size}px ${EN}`;lines=wrap(T,S-128);if(lines.length<=3&&lines.every(l=>x.measureText(l).width<=S-128))break}
+ if(lines.length>3){lines=lines.slice(0,3);lines[2]=lines[2].replace(/\s*\S*$/,"")+"…"}
+ x.textBaseline="alphabetic";x.fillStyle="#fff";let y=330+size*.95;
+ for(const l of lines){x.fillText(l,64,y);y+=size*1.08}
+ y-=size*1.08-40;x.fillStyle="#FBBF24";rr(64,y,96,8,4);x.fill();y+=58;
+ // org
+ x.font=`500 40px ${EN}`;x.fillStyle="rgba(255,255,255,.95)";let ol=wrap(v("org")||"Organisation",S-128);if(ol.length>2){ol=ol.slice(0,2);ol[1]+="…"}
+ for(const l of ol){x.fillText(l,64,y+14);y+=52}
+ // bottom cards
+ const cy=S-300,ch=150;
+ rr(64,cy,470,ch,22);x.fillStyle="#FBBF24";x.fill();
+ x.fillStyle="#1B1F5E";x.font=`700 26px ${TA}`;x.fillText("விண்ணப்ப முடிவு திகதி",96,cy+52);
+ x.font=`800 50px ${EN}`;x.fillText(cut(v("close")||"—",16),96,cy+118);
+ rr(560,cy,456,ch,22);x.fillStyle="rgba(255,255,255,.12)";x.fill();x.lineWidth=2;x.strokeStyle="rgba(255,255,255,.4)";x.stroke();
+ x.fillStyle="rgba(255,255,255,.85)";x.font=`600 22px ${EN}`;x.fillText("SECTOR",592,cy+50);
+ x.fillStyle="#fff";let sz=44;do{x.font=`600 ${sz}px ${EN}`;sz-=2}while(x.measureText(v("sector")||"—").width>400&&sz>26);x.fillText(v("sector")||"—",592,cy+112);
+ // footer note
+ x.fillStyle="rgba(255,255,255,.9)";x.font=`600 24px ${TA}`;x.fillText("தகவலுக்காக மட்டும் · அதிகாரப்பூர்வ அறிவித்தல் மூலம் விண்ணப்பிக்கவும்",64,S-82);
+ x.fillStyle="rgba(255,255,255,.6)";x.font=`500 21px ${EN}`;x.fillText("lankajobinfoportal.blogspot.com",64,S-46);
+ makeDesc()}
+
+/* ---------- description + hashtags ---------- */
+const tagify=s=>"#"+(s||"").replace(/&/g," and ").replace(/\(.*?\)/g,"").split(/[^A-Za-z0-9]+/).filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join("").slice(0,32);
+const LABTAG={"University Jobs":"#UniversityJobs","Bank Jobs":"#BankJobs","Teaching Jobs":"#TeachingJobs","IT Jobs":"#ITJobs","Engineering":"#EngineeringJobs","Healthcare":"#HealthcareJobs","Management Assistant":"#ManagementAssistant","Legal":"#LegalJobs","Media":"#MediaJobs","Provincial Council":"#ProvincialCouncil","Gazette Vacancies":"#Gazette","Semi-Government":"#SemiGovernmentJobs","Northern Province":"#NorthernProvince","Eastern Province":"#EasternProvince","Central Province":"#CentralProvince","Finance":"#FinanceJobs","Accounting":"#AccountingJobs"};
+function makeDesc(){const v=k=>$("#"+k).value.trim(),pvt=v("cat")==="pvt";
+ const p=parseDate(v("close"));let left="";
+ if(p){const end=new Date(p.y,Object.keys(MON).indexOf(p.k),p.d),n=Math.ceil((end-new Date().setHours(0,0,0,0))/864e5);if(n>0)left=` (இன்னும் ${n} நாட்கள்)`;else if(n===0)left=" (இன்றே கடைசி நாள்!)"}
+ const tdate=p?`${p.d} ${MON[p.k][1]} ${p.y}`:v("close");
+ const kind=pvt?"தனியார் துறை":"அரச துறை";
+ const tags=["#JobsZone","#வேலைவாய்ப்பு",pvt?"#தனியார்வேலைவாய்ப்பு":"#அரசவேலைவாய்ப்பு","#இலங்கை","#SriLankaJobs",pvt?"#PrivateJobs":"#GovernmentJobs",...LABELS.map(l=>LABTAG[l]).filter(Boolean),tagify(v("org")),tagify(v("title")),"#TamilJobs","#JobVacancy","#lka"];
+ const uniq=[...new Set(tags.filter(t=>t.length>2))];
+ $("#desc").value=`📢 புதிய ${kind} வேலைவாய்ப்பு!
+
+💼 பதவி: ${v("title")}
+🏢 நிறுவனம்: ${v("org")}
+🏷️ Sector: ${v("sector")}${TYPE?"\n📌 வேலை வகை: "+TYPE:""}
+⏳ விண்ணப்ப முடிவு திகதி: ${tdate}${left}
+
+${v("org")} நிறுவனத்தில் ${v("title")} பதவிக்கான விண்ணப்பங்கள் கோரப்பட்டுள்ளன. தகுதிகள், சம்பளம் மற்றும் விண்ணப்பிக்கும் முறை பற்றிய முழு விவரங்களையும் கீழே உள்ள link-இல் பார்க்கலாம் 👇
+🔗 ${LINK||"(post link)"}
+
+✅ முடிவு திகதிக்கு முன் விண்ணப்பிக்கவும்.
+⚠️ வேலை பெற்றுத் தருவதாகக் கூறி பணம் கேட்பவர்களிடம் ஏமாற வேண்டாம்.
+ℹ️ Jobs Zone ஒரு தகவல் சேவை மட்டுமே – அதிகாரப்பூர்வ அறிவித்தலின்படி விண்ணப்பிக்கவும்.
+
+👉 இது போன்ற வேலைவாய்ப்புகளுக்கு Jobs Zone page-ஐ Follow செய்யுங்கள், நண்பர்களுடன் Share செய்யுங்கள்.
+
+${uniq.join(" ")}`}
+
+$("#cp").onclick=async()=>{try{await navigator.clipboard.writeText($("#desc").value);$("#cmsg").className="msg ok";$("#cmsg").textContent="✓ Copy செய்யப்பட்டது."}catch(e){$("#desc").select();$("#cmsg").textContent="Ctrl+C அழுத்தி copy செய்யுங்கள்."}};
+$("#dl").onclick=()=>{cv.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="jobszone-tamil-"+($("#org").value||"post").toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,40)+".png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},"image/png")};
+
+/* ---------- start ---------- */
+$("#title").value="Assistant Lecturer";$("#org").value="University of Colombo";$("#close").value="28 Dec 2026";$("#sector").value="State University";
+Promise.all(["800 104px Poppins","500 40px Poppins","600 44px Poppins","900 74px 'Noto Sans Tamil'","700 26px 'Noto Sans Tamil'","600 24px 'Noto Sans Tamil'"].map(f=>document.fonts.load(f,"Aவ"))).catch(()=>{}).then(()=>{render();
+ const q=new URLSearchParams(location.search).get("url");if(q){$("#url").value=q;go()}});
+render();
+</script>
+</body></html>
