@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jobs Zone Reel Maker</title>
+<meta name="claude:search" content="A reel maker for Jobs Zone job-vacancy videos. Pick a saved vacancy, paste a post link or text, or type the details, and the page animates a vertical 9:16 job-alert reel with text reveals in the Jobs Zone colours. Preview it on a phone-shaped screen, copy a ready caption and download the video or a thumbnail. Also called a vacancy video generator or job alert reel template.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@500;600;700&family=Noto+Sans+Tamil:wght@600;700&family=Noto+Sans+Sinhala:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a fast, friendly newsroom tool — big preview, calm controls.
+   IDEA: a phone held up beside the editor's desk; the reel plays on it.
+   PICTURE: the live 9:16 reel itself, playing in a phone frame.
+   COLOUR and TYPE: Jobs Zone brand — midnight navy ground, violet glow, orange→pink accent, gold for action; Montserrat 800 + Inter.
+   LAYOUT: editor column left, phone right; stacks to phone-first under 900px. */
+:root{color-scheme:dark;--bg:#0B0E2E;--panel:#141850;--line:#2a2f73;--ink:#F1F5F9;--mute:#A5B0CC;--gold:#FBBF24;--a:#F97316;--b:#E11D74;--vio:#7C3AED}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(900px 600px at 85% 0%,rgba(124,58,237,.35),transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.mont{font-family:Montserrat,Inter,sans-serif;font-weight:800;line-height:1.05}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{display:flex;align-items:center;gap:14px;padding:22px max(4vw,16px) 6px;flex-wrap:wrap}
+.top svg{width:46px;height:46px;flex:none}
+.top h1{font-size:clamp(24px,3vw,32px);margin:0}
+.top h1 span{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.top p{margin:0;color:var(--mute);flex-basis:100%}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:clamp(20px,3vw,40px);padding:18px max(4vw,16px) 48px;max-width:1240px;margin:0 auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{order:-1}}
+</style>
+<header class="top">
+ <svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#312E81"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="url(#g)"/><g fill="none" stroke="#FBBF24" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="35" width="56" height="40" rx="8"/><path d="M39 35v-5.5a4.5 4.5 0 0 1 4.5-4.5h13a4.5 4.5 0 0 1 4.5 4.5V35"/><path d="M22 52.5c9 4.2 18.5 6.2 28 6.2s19-2 28-6.2"/></g><rect x="45.5" y="53.5" width="9" height="8" rx="2" fill="#FBBF24"/></svg>
+ <h1>Jobs Zone <span>Reel Maker</span></h1>
+ <p>Choose a vacancy, check the details, press Play – then download the reel for your Facebook page.</p>
+</header>
+
+<main class="wrap">
+<style>
+.card{background:rgba(20,24,80,.72);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:18px}
+.card h2{font-size:20px;margin:0 0 4px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{border:1px solid var(--line);background:transparent;border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer;color:var(--mute);font-weight:600}
+.tab[aria-selected=true]{background:var(--ink);color:#0B0E2E;border-color:var(--ink)}
+.pane[hidden]{display:none}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:12px 0 6px}
+input,select,textarea{width:100%;background:#0E1240;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:16px;min-height:44px}
+textarea{min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr)}}
+.list{display:grid;gap:8px;max-height:330px;overflow:auto;padding-right:4px}
+.item{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:#0E1240;border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;min-height:56px}
+.item:hover{border-color:#5b5fb5}.item[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.item b{display:block;font-size:15px}.item small{color:var(--mute);font-size:13px}
+.item .d{margin-left:auto;font-size:13px;color:var(--gold);white-space:nowrap}
+.btn{border:0;border-radius:14px;padding:12px 18px;min-height:48px;font-weight:700;cursor:pointer}
+.btn.pri{background:linear-gradient(90deg,var(--a),var(--b));color:#fff}
+.btn.gold{background:var(--gold);color:#1B1F5E}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.msg{font-size:14px;margin-top:10px;color:var(--mute);min-height:1.4em}
+.msg.ok{color:#86EFAC}.msg.err{color:#FCA5A5}
+.sample{font-size:13px;color:var(--mute);margin-top:10px}
+</style>
+<section>
+ <div class="card">
+  <h2>1. Choose the vacancy</h2>
+  <p class="hint">Pick a saved Jobs Zone post, paste a post link, or paste the advert text.</p>
+  <div class="tabs" role="tablist">
+   <button class="tab" role="tab" aria-selected="true" data-p="pList">Jobs Zone posts</button>
+   <button class="tab" role="tab" aria-selected="false" data-p="pLink">Paste link</button>
+   <button class="tab" role="tab" aria-selected="false" data-p="pText">Paste text (AI)</button>
+  </div>
+  <div class="pane" id="pList"><div class="list" id="list"></div><p class="sample">These are the vacancies scheduled on Jobs Zone from 13–19 Dec 2026.</p></div>
+  <div class="pane" id="pLink" hidden>
+   <label for="url">Jobs Zone post link</label>
+   <input id="url" type="url" placeholder="https://lankajobinfoportal.blogspot.com/2026/12/...">
+   <div style="margin-top:12px"><button class="btn gold" id="goLink">Fill from link</button></div>
+   <p class="msg" id="linkMsg">Paste the link of a Jobs Zone post.</p>
+  </div>
+  <div class="pane" id="pText" hidden>
+   <label for="raw">Advert or post text</label>
+   <textarea id="raw" placeholder="Paste the vacancy text here – from the blog post, newspaper advert or topjobs page."></textarea>
+   <div style="margin-top:12px"><button class="btn gold" id="goAI">Fill details with AI</button></div>
+   <p class="msg" id="aiMsg"></p>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>2. Check the details</h2>
+  <p class="hint">Short text works best on a reel. Every change updates the preview.</p>
+  <div class="row">
+   <div><label for="cat">Job type</label><select id="cat"><option>Government</option><option>Semi-Government</option><option>Bank</option><option>University</option><option>Private</option></select></div>
+   <div><label for="close">Closing date</label><input id="close" placeholder="22 Dec 2026"></div>
+  </div>
+  <label for="title">Post name</label><input id="title" maxlength="70">
+  <label for="org">Organisation</label><input id="org" maxlength="60">
+  <label for="place">Location</label><input id="place" maxlength="50">
+  <label for="p1">Key point 1</label><input id="p1" maxlength="42">
+  <label for="p2">Key point 2</label><input id="p2" maxlength="42">
+  <label for="local">Extra line in Tamil or Sinhala (optional)</label><input id="local" maxlength="50" placeholder="விண்ணப்ப முடிவு: 22 டிசம்பர்">
+  <div class="row">
+   <div><label for="cta">Call to action</label><select id="cta"><option>Link in comments</option><option>Link in bio</option><option>Visit Jobs Zone</option></select></div>
+   <div><label for="beat">Background sound</label><select id="beat"><option value="0">No sound (add Facebook music)</option><option value="1">Soft beat</option></select></div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>3. Caption</h2>
+  <p class="hint">Paste this when you upload. Put the blog link in the first comment.</p>
+  <textarea id="cap" style="min-height:190px"></textarea>
+  <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="copy">Copy caption</button><span class="msg" id="capMsg"></span></div>
+ </div>
+</section>
+
+<style>
+.stage{position:sticky;top:16px;align-self:start}
+.phone{width:min(100%,360px);margin:0 auto;border-radius:44px;padding:12px;background:linear-gradient(160deg,#2b2f6e,#0d1033);box-shadow:0 40px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18)}
+.screen{position:relative;aspect-ratio:9/16;border-radius:34px;overflow:hidden;background:#0B0E2E}
+.screen canvas{position:absolute;inset:0;width:100%;height:100%}
+.bar{height:6px;border-radius:9px;background:#1d2260;margin:14px auto 0;width:min(100%,336px);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b))}
+.ctrl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:16px auto 0;width:min(100%,360px)}
+.ctrl .wide{grid-column:1/-1}
+</style>
+<aside class="stage">
+ <div class="phone"><div class="screen"><canvas id="cv" width="1080" height="1920" aria-label="Reel preview"></canvas></div></div>
+ <div class="bar"><i id="prog"></i></div>
+ <div class="ctrl">
+  <button class="btn ghost" id="play">▶ Play</button>
+  <button class="btn ghost" id="thumb">Save thumbnail</button>
+  <button class="btn pri wide" id="rec">Create video</button>
+  <button class="btn gold wide" id="dl" hidden>Download video</button>
+ </div>
+ <p class="msg" id="recMsg" style="text-align:center"></p>
+</aside>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const JOBS=[
+ {cat:"Government",title:"Director & Board Secretary Posts",org:"Sri Lanka Tourism Promotion Bureau",place:"Colombo 10",close:"21 Dec 2026",p1:"Directors: Marketing, Events, HR",p2:"Board Secretary & Legal Officer",pub:"13 Dec"},
+ {cat:"University",title:"Instructor – English",org:"University College of Batangala",place:"Eheliyagoda",close:"21 Dec 2026",p1:"Permanent post • English degree",p2:"Age 22 to 45",pub:"13 Dec"},
+ {cat:"Private",title:"Chief Internal Auditor & Assistants",org:"Institute of Chemistry Ceylon",place:"Rajagiriya",close:"21 Dec 2026",p1:"Office Assistant: 6 O/L passes",p2:"Maintenance: NVQ Level 3/4",pub:"13 Dec"},
+ {cat:"University",title:"Project Assistant (Legal)",org:"Open University of Sri Lanka",place:"Nawala",close:"21 Dec 2026",p1:"Any degree • LL.B. preferred",p2:"Apply by email",pub:"14 Dec"},
+ {cat:"University",title:"Rowing Coach",org:"Kotelawala Defence University",place:"Ratmalana",close:"31 Dec 2026",p1:"Rowing coaching licence",p2:"2+ years' coaching experience",pub:"14 Dec"},
+ {cat:"Government",title:"Saltern Officer, Sales Officer & More",org:"National Salt Limited",place:"Colombo • Mannar • Elephant Pass",close:"22 Dec 2026",p1:"MA, Driver, Mechanic, Office Aide",p2:"Age 18 to 45",pub:"15 Dec"},
+ {cat:"Private",title:"Associate / Deputy Manager – IT",org:"Softlogic Finance PLC",place:"Colombo 10",close:"22 Dec 2026",p1:"IT degree + 6–8 years' experience",p2:"Apply by email",pub:"15 Dec"},
+ {cat:"Semi-Government",title:"Assistant General Manager (Marketing)",org:"Paranthan Chemicals Company",place:"Ratmalana",close:"24 Dec 2026",p1:"Marketing degree + 1 year exp.",p2:"Age 22 to 45 • MM 1-1",pub:"16 Dec"},
+ {cat:"Private",title:"Internal Audit Assistant",org:"CleanCo Lanka (Green Test)",place:"Western / Southern Province",close:"31 Dec 2026",p1:"A/L Commerce + part AAT",p2:"Under 30 years",pub:"16 Dec"},
+ {cat:"Private",title:"Process Associate",org:"InfoMate – John Keells Group",place:"Colombo",close:"31 Dec 2026",p1:"For ACCA / CIMA / CA students",p2:"Advanced Excel skills",pub:"17 Dec"},
+ {cat:"Private",title:"Area Sales Manager & Finance Intern",org:"Perfetti Van Melle Lanka",place:"Kandy • Seeduwa",close:"31 Dec 2026",p1:"ASM: 3+ yrs FMCG, driving licence",p2:"Intern: finance undergraduate",pub:"17 Dec"},
+ {cat:"Private",title:"Hotel Operations Manager & Receptionist",org:"Resplendent Ceylon",place:"Cape Weligama • Ahu Bay",close:"8 Jan 2027",p1:"3+ years in luxury hotels",p2:"Email your CV as a PDF",pub:"18 Dec"},
+ {cat:"Private",title:"Accountant",org:"Stand Up Movement Lanka",place:"Katunayake",close:"30 Dec 2026",p1:"QuickBooks • donor projects",p2:"Full-time post",pub:"18 Dec"},
+ {cat:"Private",title:"Outlet Supervisor – Tommy Hilfiger",org:"Odel PLC",place:"One Galle Face Mall, Colombo",close:"31 Jan 2027",p1:"Permanent retail job",p2:"Email your CV to apply",pub:"19 Dec"}
+];
+const CC={"Government":"#2563EB","Semi-Government":"#0891B2","Bank":"#0EA5E9","University":"#7C3AED","Private":"#16A34A"};
+const F=["cat","title","org","place","close","p1","p2","local","cta","beat"];
+const job=()=>Object.fromEntries(F.map(k=>[k,$("#"+k).value.trim()]));
+const fill=j=>{F.forEach(k=>{if(j[k]!==undefined)$("#"+k).value=j[k]});changed()};
+
+/* list */
+$("#list").innerHTML=JOBS.map((j,i)=>`<button class="item" data-i="${i}" aria-pressed="false"><span class="dot" style="background:${CC[j.cat]}"></span><span><b></b><small></small></span><span class="d">Closes ${j.close.replace(/ 20\d\d/,"")}</span></button>`).join("");
+document.querySelectorAll(".item").forEach(b=>{const j=JOBS[b.dataset.i];b.querySelector("b").textContent=j.title;b.querySelector("small").textContent=j.org+" • posts "+j.pub;
+ b.onclick=()=>{document.querySelectorAll(".item").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");fill({...j,local:""});restart()}});
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===t));document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==t.dataset.p)});
+
+/* link */
+function cut(t,n){t=(t||"").replace(/\s+/g," ").trim();if(t.length<=n)return t;t=t.slice(0,n);return t.slice(0,t.lastIndexOf(" "))}
+function fromPost(e){const d=new DOMParser().parseFromString(e.content?e.content.$t:(e.summary||{}).$t||"","text/html");const row=k=>{for(const tr of d.querySelectorAll("tr")){const c=tr.querySelectorAll("td");if(c.length>1&&c[0].textContent.trim().toLowerCase().startsWith(k))return c[1].textContent.trim()}return""};
+ const tt=e.title.$t,cm=tt.match(/\(Closing ([^)]+)\)/),parts=tt.replace(/\s*\(Closing[^)]*\)\s*$/,"").split(" – ");const labs=(e.category||[]).map(c=>c.term);
+ const cat=labs.includes("Private Jobs")?"Private":labs.includes("Bank Jobs")?"Bank":labs.includes("University Jobs")?"University":labs.includes("Semi-Government")?"Semi-Government":"Government";
+ const lis=[...d.querySelectorAll("h2")].find(h=>/who should/i.test(h.textContent));const li=lis&&lis.nextElementSibling?[...lis.nextElementSibling.querySelectorAll("li")].map(l=>l.textContent):[];
+ return{cat,title:cut(parts.slice(1).join(" – ")||parts[0],60),org:cut(row("organisation")||parts[0],55),place:"",close:cm?cm[1]:row("closing date"),p1:cut(li[0],38),p2:cut(li[1],38),local:""}}
+function feed(){return new Promise((ok,no)=>{const cb="jzf"+Date.now();window[cb]=d=>{ok(d);delete window[cb];sc.remove()};const sc=document.createElement("script");sc.src=`https://lankajobinfoportal.blogspot.com/feeds/posts/default?alt=json-in-script&max-results=150&callback=${cb}`;sc.onerror=()=>{no();sc.remove()};document.head.appendChild(sc);setTimeout(no,12000)})}
+$("#goLink").onclick=async()=>{const u=$("#url").value.toLowerCase(),m=$("#linkMsg");
+ const words=(u.split("/").pop()||"").replace(/\.html.*/,"").split(/[-_]+/).filter(w=>w.length>2);
+ let best=-1,score=0;JOBS.forEach((j,i)=>{const hay=(j.org+" "+j.title).toLowerCase();const s=words.filter(w=>hay.includes(w)).length;if(s>score){score=s;best=i}});
+ if(best>=0&&score>=2){fill({...JOBS[best],local:""});restart();m.className="msg ok";m.textContent="Filled: "+JOBS[best].org}
+ else if(!inClaude&&/blogspot\.com|jobs/.test(u)){m.className="msg";m.textContent="Reading the post from Jobs Zone…";try{const d=await feed();const clean=v=>v.split(/[?#]/)[0].replace(/^https?:\/\//,"");const e=(d.feed.entry||[]).find(e=>(e.link||[]).some(l=>l.rel==="alternate"&&clean(l.href.toLowerCase())===clean(u)));
+  if(!e)throw 0;fill(fromPost(e));restart();m.className="msg ok";m.textContent="Filled from the post – add the location and check the points."}catch(x){m.className="msg err";m.textContent="Could not find that post. It may not be published yet – check the link."}}
+ else{m.className="msg err";m.textContent=inClaude?"This link is not in the saved list. Open the post, copy its text and use “Paste text (AI)”.":"Paste a published Jobs Zone post link."}};
+
+/* AI */
+let sample=null;if(typeof claude==="undefined"){document.querySelector('[data-p="pText"]').hidden=true}(async()=>{try{sample=await claude.use("sample")}catch(e){}if(!sample){$("#goAI").disabled=true;$("#aiMsg").textContent="AI fill is not available in this view – type the details below instead."}})();
+$("#goAI").onclick=async()=>{const t=$("#raw").value.trim(),m=$("#aiMsg");if(t.length<30){m.className="msg err";m.textContent="Paste a bit more text first.";return}
+ m.className="msg";m.textContent="Reading the advert…";$("#goAI").disabled=true;
+ const prompt=`Extract a Sri Lankan job vacancy for a short video reel. Return ONLY JSON with keys: cat (one of Government, Semi-Government, Bank, University, Private), title (post name, max 45 chars), org (organisation, max 40 chars), place (town/area, max 35 chars, "" if unknown), close (closing date like "22 Dec 2026", "" if unknown), p1 and p2 (two most useful short facts for applicants such as qualification, age, salary or how to apply, each max 34 chars). Never invent facts; use "" when missing.\n\nTEXT:\n${t.slice(0,6000)}`;
+ try{const r=await sample.json(prompt,{modelTier:"quick"});fill({cat:r.cat,title:r.title,org:r.org,place:r.place,close:r.close,p1:r.p1,p2:r.p2});restart();m.className="msg ok";m.textContent="Details filled – please check them."}
+ catch(e){m.className="msg err";m.textContent=e&&e.code==="not_granted"?"AI fill was not allowed.":"Could not read that text. Please type the details."}
+ $("#goAI").disabled=false};
+
+/* caption */
+function caption(j){const tag=j.cat==="Private"?"#PrivateJobs":j.cat==="Bank"?"#BankJobs":j.cat==="University"?"#UniversityJobs":"#GovernmentJobs";
+ return `🚨 ${j.title} – ${j.org}\n${j.place?"📍 "+j.place+"\n":""}📅 Closing date: ${j.close}\n${j.p1?"✅ "+j.p1+"\n":""}${j.p2?"✅ "+j.p2+"\n":""}\nFull details & how to apply 👇 (link in the first comment)\nNever pay money to anyone for a job.\n\n#JobsZone #SriLankaJobs ${tag} #JobVacancy #lka`}
+$("#copy").onclick=async()=>{try{await navigator.clipboard.writeText($("#cap").value);$("#capMsg").textContent="Copied."}catch(e){$("#cap").select();$("#capMsg").textContent="Press Ctrl+C to copy."}};
+
+/* ---------- canvas reel ---------- */
+const cv=$("#cv"),x=cv.getContext("2d"),W=1080,H=1920;
+const cl=v=>Math.max(0,Math.min(1,v)),P=(t,a,d)=>cl((t-a)/d);
+const eo=p=>1-Math.pow(1-p,3),eb=p=>{const c=1.7;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)};
+const MF="Montserrat, Inter, sans-serif",IF="Inter, 'Noto Sans Tamil', 'Noto Sans Sinhala', sans-serif";
+function rr(X,Y,w,h,r){x.beginPath();x.roundRect(X,Y,w,h,r)}
+function sp(v){if("letterSpacing" in x)x.letterSpacing=v+"px"}
+function icon(X,Y,s){x.save();x.translate(X,Y);x.scale(s/100,s/100);const g=x.createLinearGradient(0,0,100,100);g.addColorStop(0,"#312E81");g.addColorStop(1,"#7C3AED");
+ x.fillStyle=g;rr(0,0,100,100,24);x.fill();x.strokeStyle="#FBBF24";x.lineWidth=5.5;x.lineCap=x.lineJoin="round";rr(22,35,56,40,8);x.stroke();
+ x.beginPath();x.moveTo(39,35);x.lineTo(39,29.5);x.arcTo(39,25,43.5,25,4.5);x.lineTo(56.5,25);x.arcTo(61,25,61,29.5,4.5);x.lineTo(61,35);x.stroke();
+ x.beginPath();x.moveTo(22,52.5);x.bezierCurveTo(31,56.7,40.5,58.7,50,58.7);x.bezierCurveTo(59.5,58.7,69,56.7,78,52.5);x.stroke();x.fillStyle="#FBBF24";rr(45.5,53.5,9,8,2);x.fill();x.restore()}
+function grad(X,w){const g=x.createLinearGradient(X,0,X+w,0);g.addColorStop(0,"#F97316");g.addColorStop(1,"#E11D74");return g}
+function logo(X,Y,s){icon(X,Y,s);x.font=`800 ${s*.62}px ${MF}`;sp(0);x.textBaseline="middle";x.fillStyle="#fff";x.fillText("Jobs",X+s*1.22,Y+s*.5);const w=x.measureText("Jobs ").width;const zw=x.measureText("Zone").width;x.fillStyle=grad(X+s*1.22+w,zw);x.fillText("Zone",X+s*1.22+w,Y+s*.5)}
+function wrap(t,maxW){const ws=t.split(/\s+/);const L=[];let cur=[];for(const w of ws){const test=[...cur,w].join(" ");if(x.measureText(test).width>maxW&&cur.length){L.push(cur);cur=[w]}else cur.push(w)}if(cur.length)L.push(cur);return L}
+let J=job(),D=15,plan=null;
+function layout(){x.font=`800 104px ${MF}`;let size=104,lines;for(size of[104,92,80,70]){x.font=`800 ${size}px ${MF}`;lines=wrap(J.title||"Post name",900);if(lines.length<=3)break}
+ let n=0;const words=[];lines.forEach((l,li)=>{let cx=90;l.forEach(w=>{words.push({w,x:cx,li,i:n++});cx+=x.measureText(w+" ").width})});
+ const tStart=1.5,tEnd=tStart+n*.16+.4,titleH=lines.length*size*1.06;
+ let y=560+titleH+44;const org={y,t:tEnd+.1};y+=72;const place={y,t:tEnd+.45};y+=J.place?96:30;
+ const card={y,t:place.t+.8};y+=250;const loc={y:y+6,t:card.t+.9};if(J.local)y+=78;
+ const pts={y:y+40,t:card.t+(J.local?1.7:1.2)};const cta={t:pts.t+(J.p2?1.6:J.p1?1:0.3)};
+ D=Math.max(14,cta.t+4.5);return{size,lines,words,tStart,org,place,card,loc,pts,cta}}
+function frame(t){const L=plan;x.clearRect(0,0,W,H);
+ const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#0B0E2E");bg.addColorStop(.55,"#1B1F5E");bg.addColorStop(1,"#2A1A6E");x.fillStyle=bg;x.fillRect(0,0,W,H);
+ const gx=820+Math.sin(t*.6)*60,gy=420+Math.cos(t*.5)*50;let rg=x.createRadialGradient(gx,gy,0,gx,gy,760);rg.addColorStop(0,"rgba(124,58,237,.55)");rg.addColorStop(1,"rgba(124,58,237,0)");x.fillStyle=rg;x.fillRect(0,0,W,H);
+ rg=x.createRadialGradient(140,1780,0,140,1780,700);rg.addColorStop(0,"rgba(225,29,116,.3)");rg.addColorStop(1,"rgba(225,29,116,0)");x.fillStyle=rg;x.fillRect(0,0,W,H);
+ x.strokeStyle="rgba(255,255,255,.04)";x.lineWidth=2;x.beginPath();for(let i=0;i<=W;i+=72){x.moveTo(i,0);x.lineTo(i,H)}for(let j=(t*14)%72;j<=H;j+=72){x.moveTo(0,j);x.lineTo(W,j)}x.stroke();
+ x.fillStyle=grad(0,W);x.fillRect(0,0,W*cl(t/D),12);
+ /* logo + badges */
+ let p=eo(P(t,.1,.6));x.globalAlpha=p;logo(90,110-30*(1-p),96);x.globalAlpha=1;
+ p=P(t,.5,.55);if(p>0){const s=eb(p);x.save();x.translate(90,330);x.scale(s,s);x.fillStyle=grad(0,380);rr(0,0,380,92,22);x.fill();
+  x.font=`800 50px ${MF}`;sp(3);x.fillStyle="#fff";x.textBaseline="middle";x.fillText("JOB ALERT",34,49);sp(0);x.restore();
+  const pulse=(t*1.2)%1;x.globalAlpha=(1-pulse)*.5*cl(p);x.strokeStyle="#F97316";x.lineWidth=4;rr(90-pulse*18,330-pulse*18,380+pulse*36,92+pulse*36,26+pulse*10);x.stroke();x.globalAlpha=1}
+ p=eo(P(t,.9,.5));if(p>0){const lab=(J.cat||"Government").toUpperCase()+" JOB";x.font=`800 34px ${MF}`;sp(2);const w=x.measureText(lab).width+56;x.globalAlpha=p;x.fillStyle=CC[J.cat]||"#2563EB";rr(W-90-w+60*(1-p),342,w,68,18);x.fill();x.fillStyle="#fff";x.fillText(lab,W-90-w+28+60*(1-p),378);sp(0);x.globalAlpha=1}
+ /* title words rising through a mask */
+ x.font=`800 ${L.size}px ${MF}`;x.textBaseline="alphabetic";const lh=L.size*1.06;
+ L.words.forEach(o=>{const q=eo(P(t,L.tStart+o.i*.16,.5));if(q<=0)return;const by=560+o.li*lh+L.size*.86;x.save();x.beginPath();x.rect(0,560+o.li*lh-10,W,lh+14);x.clip();x.fillStyle="#fff";x.fillText(o.w,o.x,by+(1-q)*lh);x.restore()});
+ /* organisation + place */
+ p=eo(P(t,L.org.t,.6));if(p>0&&J.org){x.globalAlpha=p;x.font=`700 54px ${IF}`;x.fillStyle="#E2E8F0";x.fillText(J.org,90,L.org.y+44+(1-p)*30,900);x.globalAlpha=1}
+ p=eo(P(t,L.place.t,.6));if(p>0&&J.place){x.globalAlpha=p;const py=L.place.y+40;x.fillStyle="#FBBF24";x.beginPath();x.arc(108,py-12,16,Math.PI,0);x.lineTo(108,py+18);x.closePath();x.fill();x.fillStyle="#1B1F5E";x.beginPath();x.arc(108,py-12,6,0,7);x.fill();
+  x.font=`600 44px ${IF}`;x.fillStyle="#CBD5E1";x.fillText(J.place,142+(1-p)*-30,py+4,848);x.globalAlpha=1}
+ /* closing date card */
+ p=P(t,L.card.t,.6);if(p>0){const s=.6+.4*eb(p),cy=L.card.y;x.save();x.globalAlpha=cl(p*2);x.translate(540,cy+110);x.scale(s,s);x.translate(-540,-(cy+110));
+  x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=50;x.shadowOffsetY=20;x.fillStyle="#fff";rr(90,cy,900,220,34);x.fill();x.shadowColor="transparent";
+  x.fillStyle=grad(90,16);rr(90,cy,16,220,[34,0,0,34]);x.fill();
+  x.font=`700 32px ${IF}`;sp(4);x.fillStyle="#64748B";x.fillText("CLOSING DATE",146,cy+72);sp(0);x.font=`800 92px ${MF}`;x.fillStyle="#1B1F5E";x.fillText(J.close||"—",142,cy+170,820);
+  const sh=P(t,L.card.t+1.6,.9);if(sh>0&&sh<1){const sx=90+sh*1100;const g=x.createLinearGradient(sx-160,0,sx,0);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.5,"rgba(251,191,36,.35)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;rr(90,cy,900,220,34);x.fill()}
+  x.restore()}
+ p=eo(P(t,L.loc.t,.6));if(p>0&&J.local){x.globalAlpha=p;x.font=`700 46px ${IF}`;x.fillStyle="#FBBF24";x.fillText(J.local,90,L.loc.y+44+(1-p)*24,900);x.globalAlpha=1}
+ /* key points */
+ [J.p1,J.p2].filter(Boolean).forEach((s,i)=>{const q=eo(P(t,L.pts.t+i*.6,.55));if(q<=0)return;const yy=L.pts.y+i*92,ox=(1-q)*-120;x.globalAlpha=q;
+  x.fillStyle="#FBBF24";x.beginPath();x.arc(116+ox,yy,26,0,7);x.fill();x.strokeStyle="#1B1F5E";x.lineWidth=7;x.lineCap="round";x.beginPath();x.moveTo(104+ox,yy);x.lineTo(113+ox,yy+10);x.lineTo(129+ox,yy-9);x.stroke();
+  x.font=`600 46px ${IF}`;x.fillStyle="#fff";x.textBaseline="middle";x.fillText(s,164+ox,yy+2,826);x.textBaseline="alphabetic";x.globalAlpha=1});
+ /* call to action */
+ p=P(t,L.cta.t,.6);if(p>0){const s=eb(p),br=1+Math.sin((t-L.cta.t)*4)*.02*cl((t-L.cta.t-.6)*2);x.save();x.translate(540,1640);x.scale(s*br,s*br);
+  x.fillStyle="#FBBF24";rr(-450,-70,900,140,36);x.fill();x.font=`800 54px ${MF}`;x.fillStyle="#1B1F5E";x.textAlign="center";x.textBaseline="middle";x.fillText(`Full details ↓  ${J.cta||"Link in comments"}`.replace("↓  Visit Jobs Zone","→ Jobs Zone"),0,4,840);x.restore();x.textAlign="left";x.textBaseline="alphabetic";
+  const q=eo(P(t,L.cta.t+.5,.6));x.globalAlpha=q;x.font=`600 38px ${IF}`;x.fillStyle="#E2E8F0";x.textAlign="center";x.fillText("Follow Jobs Zone for daily job alerts",540,1790);x.textAlign="left";x.globalAlpha=1}
+ x.font=`600 28px ${IF}`;x.fillStyle="rgba(203,213,225,.7)";x.textAlign="center";x.fillText("Verified from the official notice • Never pay to apply for a job",540,1872);x.textAlign="left"}
+
+/* playback */
+let t0=0,playing=false,raf=0,onEnd=null;
+function tick(){const t=(performance.now()-t0)/1000;frame(Math.min(t,D));$("#prog").style.width=cl(t/D)*100+"%";if(t<D+.4){raf=requestAnimationFrame(tick)}else{playing=false;$("#play").textContent="▶ Play";if(onEnd){const f=onEnd;onEnd=null;f()}}}
+function restart(){cancelAnimationFrame(raf);t0=performance.now();playing=true;$("#play").textContent="↺ Replay";tick()}
+$("#play").onclick=restart;
+function changed(){J=job();plan=layout();$("#cap").value=caption(J);try{localStorage.setItem("jzReel",JSON.stringify(J))}catch(e){}if(!playing)frame(D)}
+F.forEach(k=>$("#"+k).addEventListener("input",changed));
+
+/* soft beat (optional) */
+function beat(ac,dest,dur){const now=ac.currentTime+.05,bpm=100,b=60/bpm,out=ac.createGain();out.gain.value=.5;out.connect(dest);out.connect(ac.destination);
+ for(let i=0;i*b<dur;i++){const st=now+i*b;const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(120,st);o.frequency.exponentialRampToValueAtTime(45,st+.18);g.gain.setValueAtTime(.9,st);g.gain.exponentialRampToValueAtTime(.001,st+.3);o.connect(g);g.connect(out);o.start(st);o.stop(st+.32);
+  const h=ac.createOscillator(),hg=ac.createGain();h.type="square";h.frequency.value=8000;hg.gain.setValueAtTime(.05,st+b/2);hg.gain.exponentialRampToValueAtTime(.001,st+b/2+.05);h.connect(hg);hg.connect(out);h.start(st+b/2);h.stop(st+b/2+.06)}
+ [220,277.2,329.6].forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.05,now+1);g.gain.setValueAtTime(.05,now+dur-1);g.gain.linearRampToValueAtTime(0,now+dur);o.connect(g);g.connect(out);o.start(now);o.stop(now+dur)})}
+
+/* recording + downloads */
+const inClaude=typeof claude!=="undefined";let downloads=null,blob=null,ext="mp4";(async()=>{if(!inClaude)return;try{downloads=await claude.use("downloads")}catch(e){}if(!downloads)$("#recMsg").textContent="Downloads are not available in this view. Open the page in a computer browser to save videos."})();
+async function saveFile(name,data){if(downloads)return downloads.save({filename:name,data});if(inClaude)throw{code:"unavailable"};const u=URL.createObjectURL(data),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:"saved"}}
+const slug=s=>(s||"reel").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
+$("#rec").onclick=async()=>{if(!window.MediaRecorder||!cv.captureStream){$("#recMsg").textContent="This browser cannot record video. Please use Chrome or Edge on a computer.";return}
+ const types=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+ const mt=types.find(t=>MediaRecorder.isTypeSupported(t))||"";ext=mt.includes("mp4")?"mp4":"webm";
+ const stream=cv.captureStream(30);let ac=null;
+ if(J.beat==="1"){try{ac=new AudioContext();const d=ac.createMediaStreamDestination();beat(ac,d,D+.5);d.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr))}catch(e){ac=null}}
+ const chunks=[],r=new MediaRecorder(stream,{mimeType:mt||undefined,videoBitsPerSecond:9e6});r.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ r.onstop=()=>{blob=new Blob(chunks,{type:mt||"video/webm"});if(ac)ac.close();$("#rec").disabled=false;$("#dl").hidden=inClaude&&!downloads;
+  $("#recMsg").className="msg ok";$("#recMsg").textContent=`Video ready: ${(blob.size/1048576).toFixed(1)} MB, ${ext.toUpperCase()}, ${Math.round(D)} s.`+((inClaude&&!downloads)?" Downloads are not available in this view.":"")};
+ $("#rec").disabled=true;$("#dl").hidden=true;$("#recMsg").className="msg";$("#recMsg").textContent="Recording… keep this tab open and visible.";
+ r.start(250);onEnd=()=>setTimeout(()=>r.stop(),150);restart()};
+$("#dl").onclick=async()=>{if(!blob)return;try{await saveFile(`jobszone-${slug(J.org)}.${ext}`,blob);$("#recMsg").textContent="Saved."}catch(e){$("#recMsg").className="msg err";$("#recMsg").textContent=e&&e.code==="declined"?"Download cancelled.":"Could not save the file ("+(e&&e.code||"error")+")."}};
+$("#thumb").onclick=async()=>{if(inClaude&&!downloads){$("#recMsg").textContent="Downloads are not available in this view.";return}cancelAnimationFrame(raf);playing=false;frame(D);
+ cv.toBlob(async b=>{try{await saveFile(`jobszone-${slug(J.org)}-thumbnail.png`,b)}catch(e){$("#recMsg").textContent="Thumbnail not saved."}},"image/png")};
+
+/* start */
+let saved=null;try{saved=JSON.parse(localStorage.getItem("jzReel")||"null")}catch(e){}
+fill(saved&&saved.title?saved:{...JOBS[5],local:"",cta:"Link in comments",beat:"0"});
+document.fonts.load(`800 80px Montserrat`).then(()=>document.fonts.load(`600 40px Inter`)).then(()=>{plan=layout();restart()}).catch(()=>restart());
+}
+</script>
+</body></html>
