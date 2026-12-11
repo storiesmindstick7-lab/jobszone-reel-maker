@@ -31,7 +31,7 @@ textarea{min-height:250px;resize:vertical;font-family:"Noto Sans Tamil",Poppins,
 <main>
 <section>
  <div class="card"><h2>1 · Post link</h2>
-  <div class="row"><input id="url" placeholder="https://lankajobinfoportal.blogspot.com/2026/12/....html"><button class="btn" id="go" style="flex:0 0 auto">உருவாக்கு</button></div>
+  <div class="row"><input id="url" placeholder="https://www.jobszone.org/2026/12/....html"><button class="btn" id="go" style="flex:0 0 auto">உருவாக்கு</button></div>
   <div class="msg" id="msg">Jobs Zone-இல் publish செய்த post link-ஐ paste செய்யுங்கள்.</div></div>
  <div class="card"><h2>2 · விவரங்கள் (தேவையெனில் திருத்தவும்)</h2>
   <label>Position</label><input id="title">
@@ -47,7 +47,7 @@ textarea{min-height:250px;resize:vertical;font-family:"Noto Sans Tamil",Poppins,
 </section>
 </main>
 <script>
-const $=s=>document.querySelector(s),BLOG="https://lankajobinfoportal.blogspot.com";
+const $=s=>document.querySelector(s),BLOG="https://www.jobszone.org";
 let LINK="",LABELS=[],TYPE="";
 const cut=(t,n)=>{t=(t||"").replace(/\s+/g," ").trim();return t.length<=n?t:t.slice(0,n).replace(/\s+\S*$/,"")+"…"};
 const tc=s=>s.replace(/\b([a-z])/g,m=>m.toUpperCase());
@@ -125,7 +125,7 @@ function render(){
  x.fillStyle="#fff";let sz=44;do{x.font=`600 ${sz}px ${EN}`;sz-=2}while(x.measureText(v("sector")||"—").width>400&&sz>26);x.fillText(v("sector")||"—",592,cy+112);
  // footer note
  x.fillStyle="rgba(255,255,255,.9)";{let f=24;do{x.font=`600 ${f}px ${TA}`;f--}while(x.measureText("தகவலுக்காக மட்டும் · அதிகாரப்பூர்வ அறிவித்தல் மூலம் விண்ணப்பிக்கவும்").width>S-128&&f>14)}x.fillText("தகவலுக்காக மட்டும் · அதிகாரப்பூர்வ அறிவித்தல் மூலம் விண்ணப்பிக்கவும்",64,S-82);
- x.fillStyle="rgba(255,255,255,.6)";x.font=`500 21px ${EN}`;x.fillText("lankajobinfoportal.blogspot.com",64,S-46);
+ x.fillStyle="rgba(255,255,255,.6)";x.font=`500 21px ${EN}`;x.fillText("www.jobszone.org",64,S-46);
  makeDesc()}
 
 /* ---------- description + hashtags ---------- */
